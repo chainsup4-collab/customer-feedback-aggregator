@@ -1,0 +1,54 @@
+flowchart TD
+    %% Sources
+    A1[Intercom / Zendesk] --> B[Ingestion Layer]
+    A2[Typeform / Surveys] --> B
+    A3[G2 / Capterra / App Store] --> B
+    A4[Gong / Chorus Calls] --> B
+    A5[CSV / Manual Upload] --> B
+
+    %% Processing
+    B --> C[Normalization & Schema]
+    C --> D[Deduplication]
+    D --> E[PII Redaction]
+    E --> F[LLM Theme Extraction]
+    F --> G[Embedding Generation]
+    G --> H[Semantic Clustering\nHDBSCAN]
+    H --> I[Theme Consolidation &\nLabel Generation]
+    I --> J[Business Impact Scoring]
+
+    %% Decision
+    J --> K{Score >= 0.75?}
+    K -->|Yes| L[Critical Alert\nSlack Immediate]
+    K -->|0.50-0.75| M[Weekly Report\nHighlight]
+    K -->|0.25-0.50| N[Trend Tracking\nDashboard]
+    K -->|< 0.25| O[Archive]
+
+    %% Delivery
+    L --> P[Delivery Router]
+    M --> P
+    N --> P
+    O --> Q[Historical Store]
+    P --> R[Slack / Email]
+    P --> S[Productboard / Jira / Linear]
+    P --> T[Executive Notion / Doc]
+
+    %% Observability
+    B -.-> U[Observability]
+    F -.-> U
+    J -.-> U
+    P -.-> U
+    U --> U1[Metrics: Volume, themes, latency]
+    U --> U2[Alerts: PII leak, source failure]
+
+    %% Styling
+    classDef source fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef process fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef decision fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef output fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef observability fill:#eceff1,stroke:#546e7a,stroke-width:2px
+
+    class A1,A2,A3,A4,A5 source
+    class B,C,D,E,F,G,H,I,J,K,L,M,N,O process
+    class K decision
+    class P,Q,R,S,T output
+    class U,U1,U2 observability
